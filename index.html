@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>AI 任務傳送測試 - Phase 2</title>
+    <style>
+        body { font-family: sans-serif; padding: 50px; line-height: 1.6; max-width: 600px; margin: auto; }
+        .box { border: 1px solid #ccc; padding: 20px; border-radius: 10px; background: #f9f9f9; }
+        input, textarea { width: 100%; margin-bottom: 15px; padding: 10px; box-sizing: border-box; }
+        button { background: #4285f4; color: white; border: none; padding: 10px 20px; cursor: pointer; width: 100%; border-radius: 5px; font-size: 16px; }
+        button:hover { background: #357ae8; }
+        #status { margin-top: 15px; color: #d93025; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🚀 AI 任務傳送 (Phase 2)</h2>
+    
+    <label>收件 Email：</label>
+    <input type="email" id="email" placeholder="請輸入您的組織 Email" required>
+    
+    <label>指令內容 (Prompt)：</label>
+    <textarea id="prompt" rows="5" placeholder="輸入要處理的指令..."></textarea>
+    
+    <button onclick="sendData()">點我傳送任務</button>
+    <div id="status"></div>
+</div>
+
+<script>
+async function sendData() {
+    // 【重要】填入您剛才部署的 GAS Web App URL
+    const WEB_APP_URL = "您的_GAS_部署網址_貼在這裡"; 
+    
+    const email = document.getElementById('email').value;
+    const prompt = document.getElementById('prompt').value;
+    const statusDiv = document.getElementById('status');
+
+    if (!email || !prompt) {
+        alert("請填寫 Email 與指令！");
+        return;
+    }
+
+    statusDiv.innerText = "傳送中...";
+
+    try {
+        const response = await fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors", // 這裡使用 no-cors 避免跨域攔截
+            cache: "no-cache",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email, prompt: prompt })
+        });
+
+        // 因為 no-cors 無法讀取內容，只要沒噴錯就當作成功
+        statusDiv.style.color = "green";
+        statusDiv.innerText = "✅ 傳送成功！請檢查信箱與試算表。";
+        
+    } catch (e) {
+        console.error(e);
+        statusDiv.innerText = "❌ 傳送失敗，請檢查網路。";
+    }
+}
+</script>
+
+</body>
+</html>
